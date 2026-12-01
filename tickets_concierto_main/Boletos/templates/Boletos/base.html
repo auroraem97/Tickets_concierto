@@ -60,6 +60,18 @@
                     {% endif %}
                 </ul>
                 <div class="d-flex align-items-center gap-3">
+                    <!-- INICIO: Botón de Mi Carrito con insignia dinámica (Issue #16) -->
+                    {% if request.user.is_authenticated %}
+                    <a href="{% url 'ver_carrito' %}" class="btn btn-outline-warning btn-sm rounded-pill px-3 position-relative">
+                        <i class="bi bi-cart3 me-1"></i> Mi Carrito
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ carrito_cantidad|default:0 }}
+                            <span class="visually-hidden">boletos en el carrito</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                    <!-- FIN: Botón de Mi Carrito -->
+
                     <span class="badge {% if request.user.is_staff %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} px-3 py-2 rounded-pill">
                         <i class="bi bi-person-circle me-1"></i> {{ request.user.username }}
                         ({% if request.user.is_staff %}Admin{% else %}Usuario{% endif %})
