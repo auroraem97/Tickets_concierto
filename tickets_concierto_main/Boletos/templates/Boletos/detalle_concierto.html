@@ -1,0 +1,64 @@
+{% extends 'Boletos/base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm mb-3">← Volver a la cartelera</a>
+
+    <div class="card bg-dark text-light border-secondary shadow-lg overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-5">
+                {% if concierto.imagen %}
+                    <img src="{{ concierto.imagen.url }}" class="img-fluid h-100 w-100" style="object-fit: cover; min-height: 320px;" alt="{{ concierto.nombre }}">
+                {% else %}
+                    <div class="bg-secondary d-flex align-items-center justify-content-center h-100" style="min-height: 320px;">
+                        <span class="text-white-50">Sin imagen disponible</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-7 p-4">
+                <span class="badge bg-warning text-dark mb-2">{{ concierto.categoria.nombre }}</span>
+                <h2 class="fw-bold text-warning mb-1">{{ concierto.nombre }}</h2>
+                <h5 class="text-light mb-3">{{ concierto.artista }}</h5>
+
+                <p class="mb-1"><strong>Lugar:</strong> {{ concierto.lugar }}</p>
+                <p class="mb-3"><strong>Fecha y hora:</strong> {{ concierto.fecha|date:"d M Y • H:i" }}</p>
+                <p class="text-light opacity-75 mb-4">{{ concierto.descripcion }}</p>
+
+                <hr class="border-secondary">
+                <h5 class="text-warning fw-bold mb-3">Selecciona tus boletos</h5>
+
+                {% for boleto in boletos %}
+                <div class="card bg-black border-secondary p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h6 class="fw-bold mb-1 text-white">{{ boleto.nombre }} — <span class="text-warning">${{ boleto.precio }} MXN</span></h6>
+                            <small class="text-muted d-block">{{ boleto.beneficios }}</small>
+                            {% if boleto.stock > 0 %}
+                                <span class="badge bg-success mt-1">Disponibles: {{ boleto.stock }}</span>
+                            {% else %}
+                                <span class="badge bg-danger mt-1">Agotado</span>
+                            {% endif %}
+                        </div>
+
+                        {% if boleto.stock > 0 %}
+                        <form method="POST" action="{% url 'agregar_al_carrito' boleto.id %}" class="d-flex align-items-center gap-2">
+                            {% csrf_token %}
+                            <input type="number" name="cantidad" value="1" min="1" max="{{ boleto.stock }}" class="form-control form-control-sm bg-dark text-light border-secondary text-center" style="width: 70px;">
+                            <button type="submit" class="btn btn-warning btn-sm fw-bold">
+                                Agregar al carrito
+                            </button>
+                        </form>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>Sin stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="alert alert-secondary">Aún no hay zonas registradas para este concierto.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

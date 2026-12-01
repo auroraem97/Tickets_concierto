@@ -38,6 +38,33 @@
     {% endif %}
 </div>
 
+<!-- APARTADO INTERACTIVO: CONCIERTOS POR MES Y FECHA -->
+<div class="card bg-dark border-warning p-3 mb-4 shadow">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="mb-0 text-warning fw-bold">Conciertos por Mes y Fecha</h5>
+            <small class="text-light opacity-75">Selecciona un mes o elige un día exacto para ver qué eventos hay disponibles</small>
+        </div>
+        <form method="GET" action="{% url 'home' %}" class="d-flex align-items-center gap-2">
+            <input type="date" name="fecha" value="{{ fecha_especifica }}" class="form-control form-control-sm bg-dark text-light border-secondary">
+            <button type="submit" class="btn btn-warning btn-sm fw-bold">Buscar día</button>
+            {% if mes_seleccionado or fecha_especifica or busqueda or categoria_id %}
+                <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">Ver todos</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% for m in meses_info %}
+        <a href="?mes={{ m.num }}"
+           class="btn btn-sm {% if mes_seleccionado == m.num %}btn-warning fw-bold text-dark{% else %}btn-outline-secondary text-light{% endif %}">
+            {{ m.nombre }}
+            <span class="badge {% if m.total > 0 %}bg-success{% else %}bg-secondary{% endif %} ms-1">{{ m.total }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
 <!-- Filtros Rápidos por Categoría -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <div class="d-flex flex-wrap gap-2" id="filtrosCategoria">
@@ -106,9 +133,9 @@
                         </a>
                     </div>
                     {% else %}
-                    <button class="btn btn-warning w-100 fw-bold rounded-pill" onclick="alert('Módulo de reservación habilitado para {{ c.nombre|escapejs }}.')">
-                        <i class="bi bi-ticket-perforated me-1"></i> Ver Disponibilidad
-                    </button>
+                    <a href="{% url 'detalle_concierto' c.id %}" class="btn btn-warning w-100 fw-bold rounded-pill">
+    <i class="bi bi-ticket-perforated me-1"></i> Ver Disponibilidad y Comprar
+</a>
                     {% endif %}
                 </div>
             </div>

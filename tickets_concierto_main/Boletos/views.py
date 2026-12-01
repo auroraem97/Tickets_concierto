@@ -263,7 +263,7 @@ def boleto_delete(request, pk):
 @login_required(login_url='login')
 def ver_carrito(request):
     carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
-    items = carrito.items.select_related('tipo_boleto', 'tipo_boleto__concierto')
+    items = carrito.items.select_related('boleto', 'boleto__concierto')
     return render(request, 'Boletos/carrito.html', {
         'carrito': carrito,
         'items': items,
@@ -281,7 +281,7 @@ def agregar_al_carrito(request, boleto_id):
         carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
         item, creado = ItemCarrito.objects.get_or_create(
             carrito=carrito,
-            tipo_boleto=boleto,
+            boleto=tipo_boleto,
             defaults={'cantidad': 1, 'precio_unitario': boleto.precio}
         )
 
@@ -303,12 +303,12 @@ def actualizar_cantidad(request, item_id):
         accion = request.POST.get('accion')
 
         if accion == 'sumar':
-            if item.cantidad + 1 <= item.tipo_boleto.stock:
+            if item.cantidad + 1 <= item.boleto.stock:
                 item.cantidad += 1
                 item.save()
                 messages.success(request, "Cantidad actualizada.")
             else:
-                messages.warning(request, f"Stock máximo alcanzado ({item.tipo_boleto.stock} disponibles).")
+                messages.warning(request, f"Stock máximo alcanzado ({item.boleto.stock} disponibles).")
         elif accion == 'restar':
             if item.cantidad - 1 > 0:
                 item.cantidad -= 1
