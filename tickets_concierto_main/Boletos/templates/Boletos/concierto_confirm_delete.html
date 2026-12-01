@@ -1,0 +1,15 @@
+{% extends 'Boletos/base.html' %}
+
+{% block content %}
+<div class="container py-4 text-light" style="max-width: 550px;">
+    <div class="card bg-dark border-danger shadow p-4 text-center">
+        <h4 class="text-danger mb-3">¿Eliminar concierto?</h4>
+        <p>Estás a punto de eliminar <strong>{{ concierto.nombre }}</strong>. Esta acción no se puede deshacer.</p>
+        <form method="POST" class="d-flex justify-content-center gap-2 mt-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger fw-bold">Sí, eliminar</button>
+            <a href="{% url 'conciertos_list' %}" class="btn btn-outline-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
