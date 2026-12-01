@@ -43,5 +43,8 @@ urlpatterns = [
     path('boletos/crear/', views.boleto_create, name='boleto_create'),
     path('boletos/editar/<int:pk>/', views.boleto_edit, name='boleto_edit'),
     path('boletos/eliminar/<int:pk>/', views.boleto_delete, name='boleto_delete'),
+    path('carrito/', views.ver_carrito, name='ver_carrito'),
+    path('carrito/agregar/<int:boleto_id>/', views.agregar_al_carrito, name='agregar_al_carrito'),
+    path('carrito/quitar/<int:pk>/', views.quitar_del_carrito, name='quitar_del_carrito'),
 ]
 

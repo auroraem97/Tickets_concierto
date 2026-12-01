@@ -194,3 +194,26 @@ def boleto_delete(request, pk):
         messages.warning(request, f"Tipo de boleto '{nombre}' eliminado.")
         return redirect('boletos_list')
     return render(request, 'Boletos/boleto_confirm_delete.html', {'boleto': boleto})
+
+
+@login_required
+def ver_carrito(request):
+    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+    items = ItemCarrito.objects.filter(carrito=carrito)
+    return render(request, 'Boletos/carrito.html', {'carrito': carrito, 'items': items})
+
+@login_required
+def agregar_al_carrito(request, boleto_id):
+    boleto = get_object_or_404(TipoBoleto, pk=boleto_id)
+    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+    item, creado = ItemCarrito.objects.get_or_create(carrito=carrito, boleto=boleto, defaults={'cantidad': 1})
+    if not creado:
+        item.cantidad += 1
+        item.save()
+    return redirect('ver_carrito')
+
+@login_required
+def quitar_del_carrito(request, pk):
+    item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
+    item.delete()
+    return redirect('ver_carrito')

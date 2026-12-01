@@ -41,3 +41,26 @@ class Compra(models.Model):
 
 def __str__(self):
     return f"Compra {self.codigo} - {self.usuario.username}"
+
+class Carrito(models.Model):
+    usuario = models.OneToOneField(User, on_delete=models.CASCADE)
+    creado = models.DateTimeField(auto_now_add=True)
+
+def __str__(self):
+        return f"Carrito de {self.usuario.username}"
+
+class ItemCarrito(models.Model):
+    carrito = models.ForeignKey(Carrito, on_delete=models.CASCADE, related_name='items')
+    boleto = models.ForeignKey(TipoBoleto, on_delete=models.CASCADE)
+    cantidad = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['carrito', 'boleto'],
+                name='unique_item_por_carrito'
+            )
+        ]
+
+def __str__(self):
+        return f"{self.cantidad} x {self.boleto.nombre}"
