@@ -17,14 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from tickets_concierto_main.Boletos import views
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+path('admin/', admin.site.urls),
     path('', views.home_view, name='home'),
     path('register/', views.register_view, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('concierto/<int:concierto_id>/', views.detalle_concierto, name='detalle_concierto'),
 
     # CRUD Conciertos (Wendy)
     path('conciertos/', views.conciertos_list, name='conciertos_list'),
@@ -43,8 +46,14 @@ urlpatterns = [
     path('boletos/crear/', views.boleto_create, name='boleto_create'),
     path('boletos/editar/<int:pk>/', views.boleto_edit, name='boleto_edit'),
     path('boletos/eliminar/<int:pk>/', views.boleto_delete, name='boleto_delete'),
+
+    # Carrito de Compras (Sprint 4)
     path('carrito/', views.ver_carrito, name='ver_carrito'),
     path('carrito/agregar/<int:boleto_id>/', views.agregar_al_carrito, name='agregar_al_carrito'),
-    path('carrito/actualizar/<int:item_id>/', views.actualizar_cantidad, name='actualizar_cantidad'),
+    path('carrito/actualizar/<int:item_id>/', views.actualizar_cantidad_carrito, name='actualizar_cantidad_carrito'),
     path('carrito/eliminar/<int:item_id>/', views.eliminar_del_carrito, name='eliminar_del_carrito'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 
+   

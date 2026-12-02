@@ -33,14 +33,14 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div>
                             <h6 class="fw-bold mb-1 text-white">{{ boleto.nombre }} — <span class="text-warning">${{ boleto.precio }} MXN</span></h6>
-                            <small class="text-muted d-block">{{ boleto.beneficios }}</small>
+                            <small class="text-light opacity-75 d-block">{{ boleto.beneficios }}</small>
                             {% if boleto.stock > 0 %}
                                 <span class="badge bg-success mt-1">Disponibles: {{ boleto.stock }}</span>
                             {% else %}
                                 <span class="badge bg-danger mt-1">Agotado</span>
                             {% endif %}
                         </div>
-
+                        
                         {% if boleto.stock > 0 %}
                         <form method="POST" action="{% url 'agregar_al_carrito' boleto.id %}" class="d-flex align-items-center gap-2">
                             {% csrf_token %}

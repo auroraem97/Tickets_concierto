@@ -53,6 +53,9 @@ class ItemCarrito(models.Model):
     carrito = models.ForeignKey(Carrito, on_delete=models.CASCADE, related_name='items')
     boleto = models.ForeignKey(TipoBoleto, on_delete=models.CASCADE)
     cantidad = models.PositiveIntegerField(default=1)
+    @property
+    def subtotal(self):
+        return self.boleto.precio * self.cantidad
 
     class Meta:
         constraints = [

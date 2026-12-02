@@ -258,15 +258,24 @@ def boleto_delete(request, pk):
         return redirect('boletos_list')
     return render(request, 'Boletos/boleto_confirm_delete.html', {'boleto': boleto})
 
+def detalle_concierto(request, concierto_id):
+    concierto = get_object_or_404(Concierto, id=concierto_id)
+    boletos = TipoBoleto.objects.filter(concierto=concierto)
+    return render(request, 'Boletos/detalle_concierto.html', {
+        'concierto': concierto,
+        'boletos': boletos
+    })
 
 # --- CARRITO DE COMPRAS (SPRINT 4) ---
 @login_required(login_url='login')
 def ver_carrito(request):
     carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
     items = carrito.items.select_related('boleto', 'boleto__concierto')
+    total = sum(item.boleto.precio * item.cantidad for item in items)
     return render(request, 'Boletos/carrito.html', {
         'carrito': carrito,
         'items': items,
+        'total': total
     })
 
 
@@ -281,8 +290,8 @@ def agregar_al_carrito(request, boleto_id):
         carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
         item, creado = ItemCarrito.objects.get_or_create(
             carrito=carrito,
-            boleto=tipo_boleto,
-            defaults={'cantidad': 1, 'precio_unitario': boleto.precio}
+            boleto=boleto,
+            defaults={'cantidad': 1}
         )
 
         if not creado:
@@ -297,7 +306,7 @@ def agregar_al_carrito(request, boleto_id):
 
 
 @login_required(login_url='login')
-def actualizar_cantidad(request, item_id):
+def actualizar_cantidad_carrito(request, item_id):
     if request.method == 'POST':
         item = get_object_or_404(ItemCarrito, pk=item_id, carrito__usuario=request.user)
         accion = request.POST.get('accion')
