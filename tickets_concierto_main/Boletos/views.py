@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.paginator import Paginator
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -99,9 +100,11 @@ def home_view(request):
         {'num': num, 'nombre': nombre, 'total': conteo_por_mes.get(num, 0)}
         for num, nombre in nombres_meses
     ]
-
+    paginator = Paginator(conciertos, 6)
+    page_obj= paginator.get_page(request.GET.get('page'))
+    
     return render(request, 'Boletos/home.html', {
-        'conciertos': conciertos,
+        'page_obj': page_obj,
         'categorias': categorias,
         'meses_info': meses_info,
         'mes_seleccionado': int(mes_seleccionado) if mes_seleccionado.isdigit() else None,

@@ -82,7 +82,7 @@
 
 <!-- Cuadrícula de Conciertos -->
 <div class="row g-4" id="listaConciertos">
-    {% for c in conciertos %}
+    {% for c in page_obj %}
     <div class="col-md-6 col-lg-4 tarjeta-concierto"
          data-texto="{{ c.nombre|lower }} {{ c.artista|lower }} {{ c.ciudad|lower }} {{ c.lugar|lower }}"
          data-categoria="{{ c.categoria.nombre|lower }}">
@@ -150,6 +150,28 @@
         </div>
     </div>
     {% endfor %}
+</div>
+<div style="text-align:center; margin: 30px 0;">
+{% if page_obj.has_previous %}
+<a href="?page={{ page_obj.previous_page_number }}" style="background:#333; color:white;
+padding:10px 15px; border-radius:8px; text-decoration:none;">
+
+⬅
+
+Anterior</a>
+
+{% endif %}
+<span style="margin: 0 15px; color:white;">Página {{ page_obj.number }} de
+{{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}
+<a href="?page={{ page_obj.next_page_number }}" style="background:#FFD700; color:black;
+padding:10px 15px; border-radius:8px; text-decoration:none; font-weight:bold;">Siguiente
+
+➡
+
+</a>
+
+{% endif %}
 </div>
 
 <!-- Script de Búsqueda y Filtro Dinámico -->
