@@ -3,12 +3,14 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from .models import Concierto, Categoria, TipoBoleto, Compra
+from .models import Concierto, Categoria, TipoBoleto, Compra, Carrito, ItemCarrito
 from .forms import ConciertoForm, CategoriaForm, TipoBoletoForm
+
 
 # Verificador de rol Administrador (is_staff o superuser)
 def es_admin(user):
     return user.is_authenticated and user.is_staff
+
 
 def solo_admin(view_func):
     def wrapper(request, *args, **kwargs):
@@ -19,6 +21,7 @@ def solo_admin(view_func):
             return redirect('home')
         return view_func(request, *args, **kwargs)
     return wrapper
+
 
 # --- AUTENTICACIÓN ---
 def register_view(request):
@@ -33,6 +36,7 @@ def register_view(request):
         form = UserCreationForm()
     return render(request, 'Boletos/register.html', {'form': form})
 
+
 def login_view(request):
     if request.method == 'POST':
         form = AuthenticationForm(data=request.POST)
@@ -46,9 +50,11 @@ def login_view(request):
         form = AuthenticationForm()
     return render(request, 'Boletos/login.html', {'form': form})
 
+
 def logout_view(request):
     logout(request)
     return redirect('login')
+
 
 # --- CATÁLOGO PÚBLICO (USUARIOS Y ADMINS) ---
 @login_required(login_url='login')
@@ -59,6 +65,7 @@ def home_view(request):
         'conciertos': conciertos,
         'categorias': categorias
     })
+
 
 # --- DASHBOARD ADMINISTRATIVO (SOLO ADMINS) ---
 @solo_admin
@@ -72,11 +79,13 @@ def dashboard_view(request):
     }
     return render(request, 'Boletos/dashboard.html', contexto)
 
+
 # --- CRUD DE CONCIERTOS (WENDY) ---
 @solo_admin
 def conciertos_list(request):
     conciertos = Concierto.objects.all().order_by('-fecha')
     return render(request, 'Boletos/conciertos_list.html', {'conciertos': conciertos})
+
 
 @solo_admin
 def concierto_create(request):
@@ -89,6 +98,7 @@ def concierto_create(request):
     else:
         form = ConciertoForm()
     return render(request, 'Boletos/concierto_form.html', {'form': form, 'titulo': 'Registrar Nuevo Concierto'})
+
 
 @solo_admin
 def concierto_edit(request, pk):
@@ -103,6 +113,7 @@ def concierto_edit(request, pk):
         form = ConciertoForm(instance=concierto)
     return render(request, 'Boletos/concierto_form.html', {'form': form, 'titulo': f'Editar Concierto: {concierto.nombre}'})
 
+
 @solo_admin
 def concierto_delete(request, pk):
     concierto = get_object_or_404(Concierto, pk=pk)
@@ -111,13 +122,15 @@ def concierto_delete(request, pk):
         concierto.delete()
         messages.warning(request, f"Concierto '{nombre}' eliminado correctamente.")
         return redirect('conciertos_list')
-        return render (request, 'Boletos/concierto_confirm_delete.html',{'concierto': concierto})
+    return render(request, 'Boletos/concierto_confirm_delete.html', {'concierto': concierto})
+
 
 # --- CRUD DE CATEGORÍAS (VIANEY) ---
 @solo_admin
 def categorias_list(request):
     categorias = Categoria.objects.all().order_by('nombre')
     return render(request, 'Boletos/categorias_list.html', {'categorias': categorias})
+
 
 @solo_admin
 def categoria_create(request):
@@ -130,6 +143,7 @@ def categoria_create(request):
     else:
         form = CategoriaForm()
     return render(request, 'Boletos/categoria_form.html', {'form': form, 'titulo': 'Nueva Categoría Musical'})
+
 
 @solo_admin
 def categoria_edit(request, pk):
@@ -144,6 +158,7 @@ def categoria_edit(request, pk):
         form = CategoriaForm(instance=categoria)
     return render(request, 'Boletos/categoria_form.html', {'form': form, 'titulo': f'Editar Categoría: {categoria.nombre}'})
 
+
 @solo_admin
 def categoria_delete(request, pk):
     categoria = get_object_or_404(Categoria, pk=pk)
@@ -154,11 +169,13 @@ def categoria_delete(request, pk):
         return redirect('categorias_list')
     return render(request, 'Boletos/categoria_confirm_delete.html', {'categoria': categoria})
 
+
 # --- CRUD DE TIPOS DE BOLETOS (MAIA) ---
 @solo_admin
 def boletos_list(request):
     boletos = TipoBoleto.objects.select_related('concierto').all().order_by('concierto__nombre', 'precio')
     return render(request, 'Boletos/boletos_list.html', {'boletos': boletos})
+
 
 @solo_admin
 def boleto_create(request):
@@ -171,6 +188,7 @@ def boleto_create(request):
     else:
         form = TipoBoletoForm()
     return render(request, 'Boletos/boleto_form.html', {'form': form, 'titulo': 'Nuevo Tipo de Boleto'})
+
 
 @solo_admin
 def boleto_edit(request, pk):
@@ -185,6 +203,7 @@ def boleto_edit(request, pk):
         form = TipoBoletoForm(instance=boleto)
     return render(request, 'Boletos/boleto_form.html', {'form': form, 'titulo': f'Editar Boleto: {boleto.nombre}'})
 
+
 @solo_admin
 def boleto_delete(request, pk):
     boleto = get_object_or_404(TipoBoleto, pk=pk)
@@ -196,11 +215,18 @@ def boleto_delete(request, pk):
     return render(request, 'Boletos/boleto_confirm_delete.html', {'boleto': boleto})
 
 
+# --- CARRITO DE COMPRAS ---
 @login_required
 def ver_carrito(request):
     carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
     items = ItemCarrito.objects.filter(carrito=carrito)
-    return render(request, 'Boletos/carrito.html', {'carrito': carrito, 'items': items})
+    total_general = sum(item.boleto.precio * item.cantidad for item in items)
+    return render(request, 'Boletos/carrito.html', {
+        'carrito': carrito,
+        'items': items,
+        'total_general': total_general
+    })
+
 
 @login_required
 def agregar_al_carrito(request, boleto_id):
@@ -211,6 +237,35 @@ def agregar_al_carrito(request, boleto_id):
         item.cantidad += 1
         item.save()
     return redirect('ver_carrito')
+
+
+@login_required
+def actualizar_cantidad_carrito(request, pk):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
+        accion = request.POST.get('accion')
+
+        if accion == 'sumar':
+            item.cantidad += 1
+            item.save()
+        elif accion == 'restar':
+            if item.cantidad > 1:
+                item.cantidad -= 1
+                item.save()
+            else:
+                item.delete()
+                messages.info(request, "Boleto eliminado del carrito.")
+    return redirect('ver_carrito')
+
+
+@login_required
+def eliminar_del_carrito(request, pk):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
+        item.delete()
+        messages.warning(request, "Boleto eliminado de tu carrito.")
+    return redirect('ver_carrito')
+
 
 @login_required
 def quitar_del_carrito(request, pk):
