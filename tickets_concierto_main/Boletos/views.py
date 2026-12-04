@@ -273,17 +273,6 @@ def detalle_concierto(request, concierto_id):
         'boletos': boletos
     })
 
-# --- CARRITO DE COMPRAS ---
-@login_required
-def ver_carrito(request):
-    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
-    items = ItemCarrito.objects.filter(carrito=carrito)
-    total_general = sum(item.boleto.precio * item.cantidad for item in items)
-    return render(request, 'Boletos/carrito.html', {
-        'carrito': carrito,
-        'items': items,
-        'total_general': total_general
-    })
 
 # --- CARRITO DE COMPRAS (SPRINT 4) ---
 @login_required(login_url='login')
@@ -324,19 +313,6 @@ def agregar_al_carrito(request, boleto_id):
     return redirect('ver_carrito')
 
 
-@login_required
-def actualizar_cantidad_carrito(request, pk):
-    if request.method == 'POST':
-        item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
-        accion = request.POST.get('accion')
-
-        if accion == 'sumar':
-            item.cantidad += 1
-            item.save()
-        elif accion == 'restar':
-            if item.cantidad > 1:
-                item.cantidad -= 1
-                item.save()
 @login_required(login_url='login')
 def actualizar_cantidad_carrito(request, item_id):
     if request.method == 'POST':
