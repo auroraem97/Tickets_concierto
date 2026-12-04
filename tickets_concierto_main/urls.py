@@ -17,14 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from tickets_concierto_main.Boletos import views
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+path('admin/', admin.site.urls),
     path('', views.home_view, name='home'),
     path('register/', views.register_view, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('concierto/<int:concierto_id>/', views.detalle_concierto, name='detalle_concierto'),
 
     # CRUD Conciertos (Wendy)
     path('conciertos/', views.conciertos_list, name='conciertos_list'),

@@ -62,7 +62,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'Boletos.context_processors.carrito_contador',
+                'tickets_concierto_main.Boletos.context_processors.carrito_contador',
             ],
         },
     },

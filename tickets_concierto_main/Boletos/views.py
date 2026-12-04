@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.paginator import Paginator
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Q, Count
+from django.db.models.functions import ExtractMonth
 from .models import Concierto, Categoria, TipoBoleto, Compra, Carrito, ItemCarrito
 from .forms import ConciertoForm, CategoriaForm, TipoBoletoForm
 
@@ -57,13 +60,58 @@ def logout_view(request):
 
 
 # --- CATÁLOGO PÚBLICO (USUARIOS Y ADMINS) ---
+# --- CATÁLOGO PÚBLICO CON CARTELERA POR MES Y FECHA (USUARIOS Y ADMINS) ---
 @login_required(login_url='login')
 def home_view(request):
     conciertos = Concierto.objects.all().order_by('fecha')
     categorias = Categoria.objects.all()
+
+    busqueda = request.GET.get('q', '').strip()
+    categoria_id = request.GET.get('categoria', '')
+    mes_seleccionado = request.GET.get('mes', '')
+    fecha_especifica = request.GET.get('fecha', '')
+
+    if busqueda:
+        conciertos = conciertos.filter(
+            Q(nombre__icontains=busqueda) |
+            Q(artista__icontains=busqueda) |
+            Q(ciudad__icontains=busqueda) |
+            Q(recinto__icontains=busqueda)
+        )
+    if categoria_id:
+        conciertos = conciertos.filter(categoria_id=categoria_id)
+    if mes_seleccionado and mes_seleccionado.isdigit():
+        conciertos = conciertos.filter(fecha__month=int(mes_seleccionado))
+    if fecha_especifica:
+        conciertos = conciertos.filter(fecha__date=fecha_especifica)
+
+    conteo_por_mes = dict(
+        Concierto.objects.annotate(mes=ExtractMonth('fecha'))
+        .values('mes')
+        .annotate(total=Count('id'))
+        .values_list('mes', 'total')
+    )
+
+    nombres_meses = [
+        (1, 'Ene'), (2, 'Feb'), (3, 'Mar'), (4, 'Abr'),
+        (5, 'May'), (6, 'Jun'), (7, 'Jul'), (8, 'Ago'),
+        (9, 'Sep'), (10, 'Oct'), (11, 'Nov'), (12, 'Dic')
+    ]
+    meses_info = [
+        {'num': num, 'nombre': nombre, 'total': conteo_por_mes.get(num, 0)}
+        for num, nombre in nombres_meses
+    ]
+    paginator = Paginator(conciertos, 6)
+    page_obj= paginator.get_page(request.GET.get('page'))
+    
     return render(request, 'Boletos/home.html', {
-        'conciertos': conciertos,
-        'categorias': categorias
+        'page_obj': page_obj,
+        'categorias': categorias,
+        'meses_info': meses_info,
+        'mes_seleccionado': int(mes_seleccionado) if mes_seleccionado.isdigit() else None,
+        'fecha_especifica': fecha_especifica,
+        'busqueda': busqueda,
+        'categoria_id': categoria_id,
     })
 
 
@@ -81,6 +129,7 @@ def dashboard_view(request):
 
 
 # --- CRUD DE CONCIERTOS (WENDY) ---
+# --- CRUD DE CONCIERTOS ---
 @solo_admin
 def conciertos_list(request):
     conciertos = Concierto.objects.all().order_by('-fecha')
@@ -90,7 +139,7 @@ def conciertos_list(request):
 @solo_admin
 def concierto_create(request):
     if request.method == 'POST':
-        form = ConciertoForm(request.POST)
+        form = ConciertoForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, "¡Concierto registrado exitosamente!")
@@ -104,7 +153,7 @@ def concierto_create(request):
 def concierto_edit(request, pk):
     concierto = get_object_or_404(Concierto, pk=pk)
     if request.method == 'POST':
-        form = ConciertoForm(request.POST, instance=concierto)
+        form = ConciertoForm(request.POST, request.FILES, instance=concierto)
         if form.is_valid():
             form.save()
             messages.success(request, f"El concierto '{concierto.nombre}' fue actualizado.")
@@ -125,7 +174,8 @@ def concierto_delete(request, pk):
     return render(request, 'Boletos/concierto_confirm_delete.html', {'concierto': concierto})
 
 
-# --- CRUD DE CATEGORÍAS (VIANEY) ---
+
+# --- CRUD DE CATEGORÍAS ---
 @solo_admin
 def categorias_list(request):
     categorias = Categoria.objects.all().order_by('nombre')
@@ -171,6 +221,7 @@ def categoria_delete(request, pk):
 
 
 # --- CRUD DE TIPOS DE BOLETOS (MAIA) ---
+# --- CRUD DE TIPOS DE BOLETOS ---
 @solo_admin
 def boletos_list(request):
     boletos = TipoBoleto.objects.select_related('concierto').all().order_by('concierto__nombre', 'precio')
@@ -214,6 +265,13 @@ def boleto_delete(request, pk):
         return redirect('boletos_list')
     return render(request, 'Boletos/boleto_confirm_delete.html', {'boleto': boleto})
 
+def detalle_concierto(request, concierto_id):
+    concierto = get_object_or_404(Concierto, id=concierto_id)
+    boletos = TipoBoleto.objects.filter(concierto=concierto)
+    return render(request, 'Boletos/detalle_concierto.html', {
+        'concierto': concierto,
+        'boletos': boletos
+    })
 
 # --- CARRITO DE COMPRAS ---
 @login_required
@@ -227,15 +285,42 @@ def ver_carrito(request):
         'total_general': total_general
     })
 
-
-@login_required
-def agregar_al_carrito(request, boleto_id):
-    boleto = get_object_or_404(TipoBoleto, pk=boleto_id)
+# --- CARRITO DE COMPRAS (SPRINT 4) ---
+@login_required(login_url='login')
+def ver_carrito(request):
     carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
-    item, creado = ItemCarrito.objects.get_or_create(carrito=carrito, boleto=boleto, defaults={'cantidad': 1})
-    if not creado:
-        item.cantidad += 1
-        item.save()
+    items = carrito.items.select_related('boleto', 'boleto__concierto')
+    total = sum(item.boleto.precio * item.cantidad for item in items)
+    return render(request, 'Boletos/carrito.html', {
+        'carrito': carrito,
+        'items': items,
+        'total': total
+    })
+
+
+@login_required(login_url='login')
+def agregar_al_carrito(request, boleto_id):
+    if request.method == 'POST':
+        boleto = get_object_or_404(TipoBoleto, pk=boleto_id)
+        if boleto.stock <= 0:
+            messages.error(request, f"Los boletos '{boleto.nombre}' están agotados.")
+            return redirect('home')
+
+        carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+        item, creado = ItemCarrito.objects.get_or_create(
+            carrito=carrito,
+            boleto=boleto,
+            defaults={'cantidad': 1}
+        )
+
+        if not creado:
+            if item.cantidad + 1 > boleto.stock:
+                messages.warning(request, f"Solo hay {boleto.stock} boletos disponibles en '{boleto.nombre}'.")
+                return redirect('ver_carrito')
+            item.cantidad += 1
+            item.save()
+
+        messages.success(request, f"¡Boleto '{boleto.nombre}' ({boleto.concierto.nombre}) agregado al carrito!")
     return redirect('ver_carrito')
 
 
@@ -252,6 +337,24 @@ def actualizar_cantidad_carrito(request, pk):
             if item.cantidad > 1:
                 item.cantidad -= 1
                 item.save()
+@login_required(login_url='login')
+def actualizar_cantidad_carrito(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=item_id, carrito__usuario=request.user)
+        accion = request.POST.get('accion')
+
+        if accion == 'sumar':
+            if item.cantidad + 1 <= item.boleto.stock:
+                item.cantidad += 1
+                item.save()
+                messages.success(request, "Cantidad actualizada.")
+            else:
+                messages.warning(request, f"Stock máximo alcanzado ({item.boleto.stock} disponibles).")
+        elif accion == 'restar':
+            if item.cantidad - 1 > 0:
+                item.cantidad -= 1
+                item.save()
+                messages.success(request, "Cantidad actualizada.")
             else:
                 item.delete()
                 messages.info(request, "Boleto eliminado del carrito.")
@@ -271,4 +374,10 @@ def eliminar_del_carrito(request, pk):
 def quitar_del_carrito(request, pk):
     item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
     item.delete()
+@login_required(login_url='login')
+def eliminar_del_carrito(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=item_id, carrito__usuario=request.user)
+        item.delete()
+        messages.success(request, "Boleto eliminado de tu carrito.")
     return redirect('ver_carrito')

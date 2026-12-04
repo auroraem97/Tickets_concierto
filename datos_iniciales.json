@@ -1,0 +1,394 @@
+[
+{
+  "model": "Boletos.categoria",
+  "pk": 1,
+  "fields": {
+    "nombre": "Banda",
+    "descripcion": ""
+  }
+},
+{
+  "model": "Boletos.categoria",
+  "pk": 2,
+  "fields": {
+    "nombre": "Corridos Tumbados",
+    "descripcion": ""
+  }
+},
+{
+  "model": "Boletos.categoria",
+  "pk": 3,
+  "fields": {
+    "nombre": "Reguetón",
+    "descripcion": ""
+  }
+},
+{
+  "model": "Boletos.categoria",
+  "pk": 4,
+  "fields": {
+    "nombre": "Pop",
+    "descripcion": ""
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 1,
+  "fields": {
+    "nombre": "En Vivo Tour",
+    "artista": "Banda MS",
+    "categoria": 1,
+    "fecha": "2026-11-30T00:00:00Z",
+    "lugar": "Estadio Caliente",
+    "ciudad": "Tijuana",
+    "imagen": "conciertos/images_PpsJg2w.jpeg",
+    "descripcion": "Disfruta en vivo de los más grandes éxitos de la Banda MS de Sergio Lizárraga en una noche inolvidable."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 2,
+  "fields": {
+    "nombre": "Ferxxocalipsis Tour",
+    "artista": "Feid",
+    "categoria": 3,
+    "fecha": "2026-12-18T18:00:00Z",
+    "lugar": "Estadio 3 de Marzo",
+    "ciudad": "Guadalajara",
+    "imagen": "conciertos/75_wUj4y5S.jpeg",
+    "descripcion": "El Ferxxo llega con toda su energía, luces y los mejores éxitos del género urbano en vivo."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 3,
+  "fields": {
+    "nombre": "Éxodo World Tour",
+    "artista": "Peso Pluma",
+    "categoria": 2,
+    "fecha": "2027-01-10T00:00:00Z",
+    "lugar": "Estadio Mobil Super",
+    "ciudad": "Monterrey",
+    "imagen": "conciertos/exodo-peso-pluma-resena-warp-560x600_HdDt7yw.jpg",
+    "descripcion": "La gira mundial de corridos tumbados más esperada del año con producción de primer nivel."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 4,
+  "fields": {
+    "nombre": "Mañana Será Bonito",
+    "artista": "Karol G",
+    "categoria": 3,
+    "fecha": "2027-02-14T18:00:00Z",
+    "lugar": "Estadio GNP Seguros",
+    "ciudad": "CDMX",
+    "imagen": "",
+    "descripcion": "Un espectáculo lleno de color, baile y todos los himnos de La Bichota en vivo."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 5,
+  "fields": {
+    "nombre": "DeBÍ TiRAR MáS FOToS Tour",
+    "artista": "Bad Bunny",
+    "categoria": 3,
+    "fecha": "2027-03-02T00:00:00Z",
+    "lugar": "Estadio GNP Seguros",
+    "ciudad": "CDMX",
+    "imagen": "conciertos/2YA8MI2DkwkqOlBCNwZ9ghwCeUWeoOCvaDxTBA1H.png",
+    "descripcion": "El regreso más esperado a los escenarios con un show único lleno de sorpresas."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 6,
+  "fields": {
+    "nombre": "20 Años Tour",
+    "artista": "La Arrolladora Banda El Limón",
+    "categoria": 1,
+    "fecha": "2026-11-28T18:00:00Z",
+    "lugar": "Estadio Caliente",
+    "ciudad": "Tijuana",
+    "imagen": "conciertos/20240817-190247-211272.jpg",
+    "descripcion": "Una noche de banda sinaloense con todos sus clásicos en vivo."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 7,
+  "fields": {
+    "nombre": "Vértigo Tour",
+    "artista": "Kenia OS",
+    "categoria": 4,
+    "fecha": "2026-12-21T12:00:00Z",
+    "lugar": "Palacio de los Deportes",
+    "ciudad": "CDMX",
+    "imagen": "conciertos/images-17.jpeg",
+    "descripcion": "El show pop más esperado del cierre de año con coreografías y luces."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 8,
+  "fields": {
+    "nombre": "Pa' Luego Es Tarde Tour",
+    "artista": "Carín León",
+    "categoria": 2,
+    "fecha": "2027-01-25T18:00:00Z",
+    "lugar": "Estadio Fernando Valenzuela",
+    "ciudad": "Hermosillo",
+    "imagen": "conciertos/Carin-Leon-cr-Jerry-Budar-LABULLA-PR-Agency-billboard-1800.jpg.webp",
+    "descripcion": "Música regional y corridos en vivo con el estilo único de Carín León."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 9,
+  "fields": {
+    "nombre": "En Peligro de Extinción Tour",
+    "artista": "Banda Los Recoditos",
+    "categoria": 2,
+    "fecha": "2027-02-26T00:00:00Z",
+    "lugar": "Estadio Teodoro Mariscal",
+    "ciudad": "Mazatlán",
+    "imagen": "conciertos/ab67616d0000b273ed24f031a482f1563f5d7911.jpeg",
+    "descripcion": "Fiesta total al estilo Sinaloa con sus mejores éxitos."
+  }
+},
+{
+  "model": "Boletos.concierto",
+  "pk": 10,
+  "fields": {
+    "nombre": "Romance en Vivo",
+    "artista": "Luis Miguel",
+    "categoria": 4,
+    "fecha": "2027-03-29T18:00:00Z",
+    "lugar": "Estadio Jalisco",
+    "ciudad": "Guadalajara",
+    "imagen": "conciertos/images-18.jpeg",
+    "descripcion": "Especial del Día del Amor y la Amistad con todos sus grandes éxitos."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 1,
+  "fields": {
+    "concierto": 1,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 2,
+  "fields": {
+    "concierto": 1,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 3,
+  "fields": {
+    "concierto": 2,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 4,
+  "fields": {
+    "concierto": 2,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 5,
+  "fields": {
+    "concierto": 3,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 6,
+  "fields": {
+    "concierto": 3,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 7,
+  "fields": {
+    "concierto": 4,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 8,
+  "fields": {
+    "concierto": 4,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 9,
+  "fields": {
+    "concierto": 5,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 10,
+  "fields": {
+    "concierto": 5,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 11,
+  "fields": {
+    "concierto": 6,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 12,
+  "fields": {
+    "concierto": 6,
+    "nombre": "VIP",
+    "precio": "950.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 13,
+  "fields": {
+    "concierto": 7,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 14,
+  "fields": {
+    "concierto": 7,
+    "nombre": "VIP",
+    "precio": "950.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 15,
+  "fields": {
+    "concierto": 8,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 16,
+  "fields": {
+    "concierto": 8,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 17,
+  "fields": {
+    "concierto": 9,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 18,
+  "fields": {
+    "concierto": 9,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 19,
+  "fields": {
+    "concierto": 10,
+    "nombre": "General",
+    "precio": "950.00",
+    "stock": 150,
+    "beneficios": "Acceso a zona general de pie, acceso a barra de alimentos y bebidas."
+  }
+},
+{
+  "model": "Boletos.tipoboleto",
+  "pk": 20,
+  "fields": {
+    "concierto": 10,
+    "nombre": "VIP",
+    "precio": "2800.00",
+    "stock": 50,
+    "beneficios": "Acceso preferente sin filas, zona frente al escenario, baños exclusivos y lanyard conmemorativo."
+  }
+}
+]
