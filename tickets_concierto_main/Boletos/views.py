@@ -119,17 +119,29 @@ def home_view(request):
 
 
 # --- DASHBOARD ADMINISTRATIVO (SOLO ADMINS) ---
+Python
+
 @solo_admin
 def dashboard_view(request):
+    ingresos_totales = Compra.objects.aggregate(total=Sum('total'))['total'] or 0
+    boletos_vendidos = Compra.objects.aggregate(total=Sum('cantidad'))['total'] or 0
+    stock_disponible = TipoBoleto.objects.aggregate(total=Sum('stock'))['total'] or 0
+    boletos_bajo_stock = TipoBoleto.objects.select_related('concierto').filter(stock__lte=10).order_by('stock')[:5]
+    ultimas_compras = Compra.objects.select_related('usuario', 'boleto', 'boleto__concierto').order_by('-fecha_compra')[:6]
+
     contexto = {
         'total_conciertos': Concierto.objects.count(),
         'total_categorias': Categoria.objects.count(),
         'total_boletos': TipoBoleto.objects.count(),
         'total_compras': Compra.objects.count(),
+        'ingresos_totales': ingresos_totales,
+        'boletos_vendidos': boletos_vendidos,
+        'stock_disponible': stock_disponible,
+        'boletos_bajo_stock': boletos_bajo_stock,
+        'ultimas_compras': ultimas_compras,
         'ultimos_conciertos': Concierto.objects.all().order_by('-id')[:5],
     }
     return render(request, 'Boletos/dashboard.html', contexto)
-
 
 # --- CRUD DE CONCIERTOS (WENDY) ---
 @solo_admin

@@ -1,117 +1,118 @@
+HTML
+
 {% extends 'Boletos/base.html' %}
-{% block title %}Dashboard Administrativo | Tickets Concierto{% endblock %}
+{% block title %}Dashboard Administrativo - Tickets Concierto{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h2 class="fw-bold mb-0"><i class="bi bi-speedometer2 text-warning me-2"></i>Panel de Administración</h2>
-        <p class="text-secondary small mb-0">Gestión general del sistema y control de módulos CRUD</p>
+        <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-warning me-2"></i>Panel Administrativo</h2>
+        <p class="text-secondary mb-0">Estadísticas en tiempo real y gestión integral del sistema</p>
     </div>
-    <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm rounded-pill px-3">Ver como Cliente</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'conciertos_list' %}" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold">
+            <i class="bi bi-music-note-list me-1"></i> Conciertos
+        </a>
+        <a href="{% url 'categorias_list' %}" class="btn btn-outline-info btn-sm rounded-pill px-3">
+            <i class="bi bi-tags me-1"></i> Categorías
+        </a>
+        <a href="{% url 'boletos_list' %}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+            <i class="bi bi-ticket-perforated me-1"></i> Tipos de Boleto
+        </a>
+    </div>
 </div>
 
-<!-- Tarjetas de Indicadores -->
-<div class="row g-4 mb-5">
-    <div class="col-md-3">
-        <div class="card card-dark p-4 border-start border-warning border-4 shadow">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-secondary small text-uppercase fw-bold">Conciertos</span>
-                    <h2 class="fw-bold mb-0 mt-1">{{ total_conciertos }}</h2>
-                </div>
-                <i class="bi bi-mic-fill fs-1 text-warning opacity-75"></i>
-            </div>
+<!-- Tarjetas de KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card card-dark p-3 h-100 border-start border-4 border-success">
+            <small class="text-secondary text-uppercase fw-semibold">Ingresos Totales</small>
+            <h3 class="fw-bold text-success mt-2 mb-0">${{ ingresos_totales }}</h3>
+            <small class="text-secondary">{{ total_compras }} compras realizadas</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-dark p-4 border-start border-info border-4 shadow">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-secondary small text-uppercase fw-bold">Categorías</span>
-                    <h2 class="fw-bold mb-0 mt-1">{{ total_categorias }}</h2>
-                </div>
-                <i class="bi bi-tags-fill fs-1 text-info opacity-75"></i>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-dark p-3 h-100 border-start border-4 border-warning">
+            <small class="text-secondary text-uppercase fw-semibold">Boletos Vendidos</small>
+            <h3 class="fw-bold text-warning mt-2 mb-0">{{ boletos_vendidos }}</h3>
+            <small class="text-secondary">{{ stock_disponible }} disponibles en stock</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-dark p-4 border-start border-success border-4 shadow">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-secondary small text-uppercase fw-bold">Tipos de Boletos</span>
-                    <h2 class="fw-bold mb-0 mt-1">{{ total_boletos }}</h2>
-                </div>
-                <i class="bi bi-ticket-detailed-fill fs-1 text-success opacity-75"></i>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-dark p-3 h-100 border-start border-4 border-info">
+            <small class="text-secondary text-uppercase fw-semibold">Conciertos Activos</small>
+            <h3 class="fw-bold text-info mt-2 mb-0">{{ total_conciertos }}</h3>
+            <small class="text-secondary">En {{ total_categorias }} categorías</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-dark p-4 border-start border-danger border-4 shadow">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-secondary small text-uppercase fw-bold">Compras</span>
-                    <h2 class="fw-bold mb-0 mt-1">{{ total_compras }}</h2>
-                </div>
-                <i class="bi bi-cart-check-fill fs-1 text-danger opacity-75"></i>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-dark p-3 h-100 border-start border-4 border-danger">
+            <small class="text-secondary text-uppercase fw-semibold">Tipos de Boleto</small>
+            <h3 class="fw-bold text-white mt-2 mb-0">{{ total_boletos }}</h3>
+            <small class="text-danger">{{ boletos_bajo_stock|length }} con stock bajo</small>
         </div>
     </div>
 </div>
 
-<!-- Accesos Rápidos a los Módulos CRUD -->
-<h5 class="fw-bold mb-3">Módulos de Administración (CRUD)</h5>
-<div class="row g-3 mb-5">
-    <div class="col-md-4">
+<div class="row g-4">
+    <!-- Últimas compras -->
+    <div class="col-lg-7">
         <div class="card card-dark p-4 h-100">
-            <h5 class="fw-bold text-warning"><i class="bi bi-calendar-event me-2"></i>Gestión de Conciertos</h5>
-            <p class="small text-secondary">Registra nuevos tours, actualiza fechas o recintos y elimina eventos pasados.</p>
-            <a href="/conciertos/" class="btn btn-warning fw-bold mt-auto rounded-pill">Administrar Conciertos</a>
+            <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-success me-2"></i>Últimas Ventas Registradas</h5>
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Usuario</th>
+                            <th>Concierto / Boleto</th>
+                            <th>Cant.</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for compra in ultimas_compras %}
+                        <tr>
+                            <td><span class="badge bg-secondary font-monospace">{{ compra.codigo }}</span></td>
+                            <td>{{ compra.usuario.username }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ compra.boleto.concierto.nombre }}</div>
+                                <small class="text-info">{{ compra.boleto.nombre }}</small>
+                            </td>
+                            <td>{{ compra.cantidad }}</td>
+                            <td class="text-success fw-bold">${{ compra.total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-secondary py-3">Aún no hay ventas registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card card-dark p-4 h-100">
-            <h5 class="fw-bold text-info"><i class="bi bi-bookmark-star me-2"></i>Gestión de Categorías</h5>
-            <p class="small text-secondary">Crea, edita o elimina los géneros musicales disponibles en la plataforma.</p>
-            <a href="/categorias/" class="btn btn-info fw-bold mt-auto rounded-pill">Administrar Categorías</a>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-dark p-4 h-100">
-            <h5 class="fw-bold text-success"><i class="bi bi-cash-coin me-2"></i>Gestión de Boletos</h5>
-            <p class="small text-secondary">Configura precios, zonas (VIP, General) y disponibilidad de stock por evento.</p>
-            <a href="/boletos/" class="btn btn-success fw-bold mt-auto rounded-pill">Administrar Boletos</a>
-        </div>
-    </div>
-</div>
 
-<!-- Tabla Resumen -->
-<div class="card card-dark p-4">
-    <h5 class="fw-bold mb-3">Últimos Conciertos Registrados</h5>
-    <div class="table-responsive">
-        <table class="table table-dark-custom table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Evento</th>
-                    <th>Artista</th>
-                    <th>Categoría</th>
-                    <th>Ciudad</th>
-                    <th>Fecha</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for c in ultimos_conciertos %}
-                <tr>
-                    <td class="fw-semibold">{{ c.nombre }}</td>
-                    <td>{{ c.artista }}</td>
-                    <td><span class="badge bg-primary">{{ c.categoria.nombre }}</span></td>
-                    <td>{{ c.ciudad }}</td>
-                    <td>{{ c.fecha|date:"d/m/Y H:i" }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="text-center text-secondary">No hay conciertos registrados.</td></tr>
+    <!-- Alertas de stock bajo -->
+    <div class="col-lg-5">
+        <div class="card card-dark p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Alertas de Stock Bajo (&le;10)</h5>
+            {% if boletos_bajo_stock %}
+            <ul class="list-group list-group-flush">
+                {% for b in boletos_bajo_stock %}
+                <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <div class="fw-semibold">{{ b.concierto.nombre }}</div>
+                        <small class="text-secondary">{{ b.nombre }}</small>
+                    </div>
+                    <span class="badge {% if b.stock == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill">
+                        {{ b.stock }} disp.
+                    </span>
+                </li>
                 {% endfor %}
-            </tbody>
-        </table>
+            </ul>
+            {% else %}
+            <p class="text-secondary mb-0">Todos los boletos cuentan con inventario suficiente.</p>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}
