@@ -11,7 +11,11 @@
             background-color: #0f172a;
             color: #f8fafc;
             font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
+        main { flex: 1; }
         .navbar-custom {
             background: linear-gradient(90deg, #090d16 0%, #1e1b4b 100%);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -28,11 +32,27 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 1rem;
             color: #f8fafc;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-dark:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
         }
         .table-dark-custom {
             --bs-table-bg: #1e293b;
             --bs-table-color: #f8fafc;
             --bs-table-border-color: rgba(255, 255, 255, 0.1);
+        }
+        .alert-dinamica {
+            border-left: 5px solid;
+            border-radius: 0.75rem;
+        }
+        @media (max-width: 768px) {
+            .navbar-actions {
+                flex-wrap: wrap;
+                margin-top: 0.75rem;
+                gap: 0.5rem !important;
+            }
         }
     </style>
 </head>
@@ -51,6 +71,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-music-note-beamed me-1"></i> Cartelera</a>
                     </li>
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis_compras' %}"><i class="bi bi-bag-check me-1"></i> Mis Boletos</a>
+                    </li>
+                    {% endif %}
                     {% if request.user.is_staff %}
                     <li class="nav-item">
                         <a class="nav-link text-warning fw-semibold" href="{% url 'dashboard' %}">
@@ -59,19 +84,14 @@
                     </li>
                     {% endif %}
                 </ul>
-                <div class="d-flex align-items-center gap-3">
-                    <!-- INICIO: Botón de Mi Carrito con insignia dinámica (Issue #16) -->
+                <div class="d-flex align-items-center gap-3 navbar-actions">
                     {% if request.user.is_authenticated %}
                     <a href="{% url 'ver_carrito' %}" class="btn btn-outline-warning btn-sm rounded-pill px-3 position-relative">
                         <i class="bi bi-cart3 me-1"></i> Mi Carrito
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                             {{ carrito_cantidad|default:0 }}
-                            <span class="visually-hidden">boletos en el carrito</span>
                         </span>
                     </a>
-                    {% endif %}
-                    <!-- FIN: Botón de Mi Carrito -->
-
                     <span class="badge {% if request.user.is_staff %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} px-3 py-2 rounded-pill">
                         <i class="bi bi-person-circle me-1"></i> {{ request.user.username }}
                         ({% if request.user.is_staff %}Admin{% else %}Usuario{% endif %})
@@ -79,6 +99,7 @@
                     <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
                         <i class="bi bi-box-arrow-right"></i> Salir
                     </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -88,9 +109,18 @@
         <div id="alertas"></div>
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
-                    <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dinamica alert-dismissible fade show shadow-sm auto-dismiss" role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {% else %}
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                 </div>
             {% endfor %}
         {% endif %}
@@ -100,24 +130,33 @@
         {% block content %}{% endblock %}
     </main>
 
+    <footer class="py-3 text-center text-secondary border-top border-secondary border-opacity-25 mt-auto">
+        <div class="container small">
+            &copy; 2026 <strong>TicketsConcierto</strong> — Sistema Web de Venta de Boletos | CETIS No. 58
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-function mostrarAlerta(mensaje, tipo = "success") {
-const contenedor = document.getElementById("alertas");
-if (!contenedor) return;
-const alerta = document.createElement("div");
-alerta.className = `alert alert-${tipo} alert-dismissible fade show`;
-alerta.setAttribute("role", "alert");
-alerta.innerHTML = `
-${mensaje}
-<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-`;
-contenedor.appendChild(alerta);
-setTimeout(() => {
-alerta.classList.remove("show");
-setTimeout(() => alerta.remove(), 150);
-}, 3000);
-}
-</script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".auto-dismiss").forEach((alerta) => {
+                setTimeout(() => {
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alerta);
+                    bsAlert.close();
+                }, 4500);
+            });
+        });
+
+        function mostrarAlerta(mensaje, tipo = "success") {
+            const contenedor = document.getElementById("alertas");
+            if (!contenedor) return;
+            const alerta = document.createElement("div");
+            alerta.className = `alert alert-${tipo} alert-dinamica alert-dismissible fade show shadow-sm`;
+            alerta.setAttribute("role", "alert");
+            alerta.innerHTML = `<i class="bi bi-bell-fill me-2"></i> ${mensaje}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            contenedor.appendChild(alerta);
+            setTimeout(() => bootstrap.Alert.getOrCreateInstance(alerta).close(), 3500);
+        }
+    </script>
 </body>
 </html>
