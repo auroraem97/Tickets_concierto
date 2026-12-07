@@ -8,7 +8,10 @@ from django.db.models import Q, Count
 from django.db.models.functions import ExtractMonth
 from .models import Concierto, Categoria, TipoBoleto, Compra, Carrito, ItemCarrito
 from .forms import ConciertoForm, CategoriaForm, TipoBoletoForm
-
+import uuid
+from django.utils import timezone
+from django.db import transaction
+from django.db.models import Q, Count, Sum
 
 # Verificador de rol Administrador (is_staff o superuser)
 def es_admin(user):
@@ -76,7 +79,7 @@ def home_view(request):
             Q(nombre__icontains=busqueda) |
             Q(artista__icontains=busqueda) |
             Q(ciudad__icontains=busqueda) |
-            Q(recinto__icontains=busqueda)
+            Q(lugar__icontains=busqueda)
         )
     if categoria_id:
         conciertos = conciertos.filter(categoria_id=categoria_id)
@@ -129,7 +132,6 @@ def dashboard_view(request):
 
 
 # --- CRUD DE CONCIERTOS (WENDY) ---
-# --- CRUD DE CONCIERTOS ---
 @solo_admin
 def conciertos_list(request):
     conciertos = Concierto.objects.all().order_by('-fecha')
@@ -221,7 +223,6 @@ def categoria_delete(request, pk):
 
 
 # --- CRUD DE TIPOS DE BOLETOS (MAIA) ---
-# --- CRUD DE TIPOS DE BOLETOS ---
 @solo_admin
 def boletos_list(request):
     boletos = TipoBoleto.objects.select_related('concierto').all().order_by('concierto__nombre', 'precio')
@@ -357,3 +358,181 @@ def eliminar_del_carrito(request, item_id):
         item.delete()
         messages.success(request, "Boleto eliminado de tu carrito.")
     return redirect('ver_carrito')
+
+# --- CARRITO DE COMPRAS Y VALIDACIONES ESTRICTAS DE STOCK (SPRINT 5 - ANA AURORA) ---
+@login_required(login_url='login')
+def ver_carrito(request):
+    carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+    items = carrito.items.select_related('boleto', 'boleto__concierto')
+
+    # Validación automática en tiempo real si el stock bajó o el evento ya pasó
+    for item in list(items):
+        if item.boleto.concierto.fecha < timezone.now():
+            nombre_concierto = item.boleto.concierto.nombre
+            item.delete()
+            messages.warning(request, f"El concierto '{nombre_concierto}' ya finalizó y se retiró de tu carrito.")
+        elif item.boleto.stock <= 0:
+            nombre_boleto = item.boleto.nombre
+            item.delete()
+            messages.error(request, f"Los boletos '{nombre_boleto}' se agotaron y fueron retirados.")
+        elif item.cantidad > item.boleto.stock:
+            item.cantidad = item.boleto.stock
+            item.save()
+            messages.warning(
+                request,
+                f"La cantidad de '{item.boleto.nombre}' se ajustó al stock máximo disponible ({item.boleto.stock})."
+            )
+
+    items = carrito.items.select_related('boleto', 'boleto__concierto')
+    total = sum(item.subtotal for item in items)
+    return render(request, 'Boletos/carrito.html', {
+        'carrito': carrito,
+        'items': items,
+        'total': total
+    })
+
+
+@login_required(login_url='login')
+def agregar_al_carrito(request, boleto_id):
+    if request.method == 'POST':
+        boleto = get_object_or_404(TipoBoleto, pk=boleto_id)
+
+        # 1. Validar que el concierto no haya pasado
+        if boleto.concierto.fecha < timezone.now():
+            messages.error(request, "No puedes comprar boletos para un concierto que ya pasó.")
+            return redirect('detalle_concierto', concierto_id=boleto.concierto.id)
+
+        # 2. Validar cantidad enviada en formulario (por defecto 1)
+        try:
+            cantidad_solicitada = int(request.POST.get('cantidad', 1))
+        except ValueError:
+            cantidad_solicitada = 1
+
+        if cantidad_solicitada <= 0:
+            messages.error(request, "La cantidad debe ser mayor a cero.")
+            return redirect('detalle_concierto', concierto_id=boleto.concierto.id)
+
+        # 3. Validar stock disponible
+        if boleto.stock <= 0:
+            messages.error(request, f"Los boletos '{boleto.nombre}' están agotados.")
+            return redirect('detalle_concierto', concierto_id=boleto.concierto.id)
+
+        carrito, _ = Carrito.objects.get_or_create(usuario=request.user)
+        item, creado = ItemCarrito.objects.get_or_create(
+            carrito=carrito,
+            boleto=boleto,
+            defaults={'cantidad': min(cantidad_solicitada, boleto.stock)}
+        )
+
+        if not creado:
+            nueva_cantidad = item.cantidad + cantidad_solicitada
+            if nueva_cantidad > boleto.stock:
+                messages.warning(
+                    request,
+                    f"Stock insuficiente: solo hay {boleto.stock} boletos disponibles de '{boleto.nombre}'."
+                )
+                return redirect('ver_carrito')
+            item.cantidad = nueva_cantidad
+            item.save()
+        elif cantidad_solicitada > boleto.stock:
+            messages.warning(
+                request,
+                f"Solo se agregaron {boleto.stock} boletos por límite de disponibilidad."
+            )
+
+        messages.success(request, f"¡Boleto '{boleto.nombre}' ({boleto.concierto.nombre}) agregado al carrito!")
+    return redirect('ver_carrito')
+
+
+@login_required(login_url='login')
+def actualizar_cantidad_carrito(request, pk):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
+        accion = request.POST.get('accion')
+
+        if accion == 'sumar':
+            if item.cantidad + 1 <= item.boleto.stock:
+                item.cantidad += 1
+                item.save()
+                messages.success(request, "Cantidad actualizada.")
+            else:
+                messages.warning(request, f"Stock máximo alcanzado ({item.boleto.stock} disponibles).")
+        elif accion == 'restar':
+            if item.cantidad - 1 > 0:
+                item.cantidad -= 1
+                item.save()
+                messages.success(request, "Cantidad actualizada.")
+            else:
+                item.delete()
+                messages.info(request, "Boleto eliminado del carrito.")
+    return redirect('ver_carrito')
+
+
+@login_required(login_url='login')
+def eliminar_del_carrito(request, pk):
+    if request.method == 'POST':
+        item = get_object_or_404(ItemCarrito, pk=pk, carrito__usuario=request.user)
+        item.delete()
+        messages.warning(request, "Boleto eliminado de tu carrito.")
+    return redirect('ver_carrito')
+
+
+@login_required(login_url='login')
+def confirmar_compra(request):
+    if request.method != 'POST':
+        return redirect('ver_carrito')
+
+    carrito = get_object_or_404(Carrito, usuario=request.user)
+    items = list(carrito.items.select_related('boleto', 'boleto__concierto'))
+
+    if not items:
+        messages.error(request, "Tu carrito está vacío. Agrega boletos antes de confirmar.")
+        return redirect('home')
+
+    try:
+        with transaction.atomic():
+            for item in items:
+                # Bloqueo a nivel de fila en BD para evitar sobreventa simultánea
+                boleto = TipoBoleto.objects.select_for_update().get(pk=item.boleto.pk)
+
+                if boleto.concierto.fecha < timezone.now():
+                    raise ValueError(f"El evento '{boleto.concierto.nombre}' ya finalizó.")
+
+                if item.cantidad <= 0:
+                    raise ValueError("La cantidad de boletos debe ser válida.")
+
+                if boleto.stock < item.cantidad:
+                    raise ValueError(
+                        f"Stock insuficiente para '{boleto.nombre}'. Disponibles: {boleto.stock}."
+                    )
+
+                # Descontar stock y registrar la compra con código único
+                boleto.stock -= item.cantidad
+                boleto.save()
+
+                codigo_unico = f"TC-{uuid.uuid4().hex[:8].upper()}"
+                Compra.objects.create(
+                    usuario=request.user,
+                    boleto=boleto,
+                    cantidad=item.cantidad,
+                    total=boleto.precio * item.cantidad,
+                    codigo=codigo_unico
+                )
+
+            # Vaciar carrito al completarse con éxito
+            carrito.items.all().delete()
+
+        messages.success(request, "¡Compra confirmada con éxito! Tus boletos han sido generados.")
+        return redirect('mis_compras')
+
+    except ValueError as error_validacion:
+        messages.error(request, f"No se pudo procesar la compra: {error_validacion}")
+        return redirect('ver_carrito')
+
+
+@login_required(login_url='login')
+def mis_compras(request):
+    compras = Compra.objects.filter(usuario=request.user).select_related(
+        'boleto', 'boleto__concierto'
+    ).order_by('-fecha_compra')
+    return render(request, 'Boletos/mis_compras.html', {'compras': compras})

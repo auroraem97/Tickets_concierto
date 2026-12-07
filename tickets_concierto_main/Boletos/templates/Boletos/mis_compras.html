@@ -1,0 +1,44 @@
+{% extends 'Boletos/base.html' %}
+{% block title %}Mis Compras - Tickets Concierto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-ticket-detailed text-warning me-2"></i>Mis Boletos Comprados</h2>
+    <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Volver a Cartelera
+    </a>
+</div>
+
+{% if compras %}
+<div class="row g-4">
+    {% for compra in compras %}
+    <div class="col-md-6">
+        <div class="card card-dark p-4 h-100 shadow-sm border-warning border-opacity-25">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-warning text-dark font-monospace fs-6">{{ compra.codigo }}</span>
+                <small class="text-secondary">{{ compra.fecha_compra|date:"d/m/Y H:i" }}</small>
+            </div>
+            <h5 class="fw-bold text-white mt-2">{{ compra.boleto.concierto.nombre }}</h5>
+            <p class="text-info mb-2"><i class="bi bi-mic-fill me-1"></i> {{ compra.boleto.concierto.artista }}</p>
+            <div class="small text-light opacity-75 mb-3">
+                <div><i class="bi bi-geo-alt me-1 text-warning"></i> {{ compra.boleto.concierto.lugar }}, {{ compra.boleto.concierto.ciudad }}</div>
+                <div><i class="bi bi-calendar-event me-1 text-warning"></i> {{ compra.boleto.concierto.fecha|date:"d M Y - H:i" }} hrs</div>
+            </div>
+            <hr class="border-secondary">
+            <div class="d-flex justify-content-between align-items-center">
+                <span><strong>{{ compra.cantidad }}x</strong> {{ compra.boleto.nombre }}</span>
+                <span class="fs-5 fw-bold text-success">${{ compra.total }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card card-dark p-5 text-center">
+    <i class="bi bi-ticket-perforated display-4 text-secondary mb-3"></i>
+    <h4>Aún no tienes compras registradas</h4>
+    <p class="text-secondary">Explora nuestra cartelera y asegura tu lugar en los mejores conciertos.</p>
+    <a href="{% url 'home' %}" class="btn btn-warning rounded-pill px-4 mt-2">Explorar Cartelera</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -21,7 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-path('admin/', admin.site.urls),
+    path('admin/', admin.site.urls),
     path('', views.home_view, name='home'),
     path('register/', views.register_view, name='register'),
     path('login/', views.login_view, name='login'),
@@ -47,10 +47,11 @@ path('admin/', admin.site.urls),
     path('boletos/editar/<int:pk>/', views.boleto_edit, name='boleto_edit'),
     path('boletos/eliminar/<int:pk>/', views.boleto_delete, name='boleto_delete'),
 
-    # Carrito de compras
+    # Carrito de compras y validación de compra (Ana Aurora)
     path('carrito/', views.ver_carrito, name='ver_carrito'),
     path('carrito/agregar/<int:boleto_id>/', views.agregar_al_carrito, name='agregar_al_carrito'),
     path('carrito/actualizar/<int:pk>/', views.actualizar_cantidad_carrito, name='actualizar_cantidad_carrito'),
     path('carrito/eliminar/<int:pk>/', views.eliminar_del_carrito, name='eliminar_del_carrito'),
-    path('carrito/quitar/<int:pk>/', views.quitar_del_carrito, name='quitar_del_carrito'),
+    path('carrito/confirmar/', views.confirmar_compra, name='confirmar_compra'),
+    path('mis-compras/', views.mis_compras, name='mis_compras'),
 ]
