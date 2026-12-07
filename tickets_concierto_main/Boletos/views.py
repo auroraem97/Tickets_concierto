@@ -119,7 +119,6 @@ def home_view(request):
 
 
 # --- DASHBOARD ADMINISTRATIVO (SOLO ADMINS) ---
-Python
 
 @solo_admin
 def dashboard_view(request):

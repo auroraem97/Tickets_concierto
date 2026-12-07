@@ -55,3 +55,5 @@ urlpatterns = [
     path('carrito/confirmar/', views.confirmar_compra, name='confirmar_compra'),
     path('mis-compras/', views.mis_compras, name='mis_compras'),
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
