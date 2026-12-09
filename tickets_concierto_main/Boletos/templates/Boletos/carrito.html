@@ -83,6 +83,13 @@
                     <span class="text-secondary">Total a pagar:</span>
                     <span class="fs-3 fw-bold text-warning ms-2">${{ total }}</span>
                 </div>
+
+                <form action="{% url 'confirmar_compra' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning btn-lg fw-bold rounded-pill px-5 shadow">
+                        <i class="bi bi-credit-card-2-front me-2"></i> Confirmar y Pagar Compra
+                    </button>
+                </form>
             </div>
         </div>
         {% else %}
