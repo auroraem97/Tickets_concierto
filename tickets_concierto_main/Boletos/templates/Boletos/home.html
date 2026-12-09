@@ -87,6 +87,15 @@
          data-texto="{{ c.nombre|lower }} {{ c.artista|lower }} {{ c.ciudad|lower }} {{ c.lugar|lower }}"
          data-categoria="{{ c.categoria.nombre|lower }}">
         <div class="card card-dark h-100 shadow-sm overflow-hidden d-flex flex-column transition-card">
+            <!-- Imagen del concierto -->
+            {% if c.imagen %}
+                <img src="{{ c.imagen.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ c.nombre }}">
+            {% else %}
+                <div class="bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <span class="text-white-50"><i class="bi bi-music-note-beamed me-1"></i> Sin imagen</span>
+                </div>
+            {% endif %}
+
             <!-- Encabezado visual de la tarjeta -->
             <div class="p-3 d-flex justify-content-between align-items-center"
                  style="background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(236,72,153,0.18)); border-bottom: 1px solid rgba(255,255,255,0.08);">
@@ -134,8 +143,8 @@
                     </div>
                     {% else %}
                     <a href="{% url 'detalle_concierto' c.id %}" class="btn btn-warning w-100 fw-bold rounded-pill">
-    <i class="bi bi-ticket-perforated me-1"></i> Ver Disponibilidad y Comprar
-</a>
+                        <i class="bi bi-ticket-perforated me-1"></i> Ver Disponibilidad y Comprar
+                    </a>
                     {% endif %}
                 </div>
             </div>
@@ -151,27 +160,15 @@
     </div>
     {% endfor %}
 </div>
+
 <div style="text-align:center; margin: 30px 0;">
-{% if page_obj.has_previous %}
-<a href="?page={{ page_obj.previous_page_number }}" style="background:#333; color:white;
-padding:10px 15px; border-radius:8px; text-decoration:none;">
-
-⬅
-
-Anterior</a>
-
-{% endif %}
-<span style="margin: 0 15px; color:white;">Página {{ page_obj.number }} de
-{{ page_obj.paginator.num_pages }}</span>
-{% if page_obj.has_next %}
-<a href="?page={{ page_obj.next_page_number }}" style="background:#FFD700; color:black;
-padding:10px 15px; border-radius:8px; text-decoration:none; font-weight:bold;">Siguiente
-
-➡
-
-</a>
-
-{% endif %}
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" style="background:#333; color:white; padding:10px 15px; border-radius:8px; text-decoration:none;">⬅ Anterior</a>
+    {% endif %}
+    <span style="margin: 0 15px; color:white;">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" style="background:#FFD700; color:black; padding:10px 15px; border-radius:8px; text-decoration:none; font-weight:bold;">Siguiente ➡</a>
+    {% endif %}
 </div>
 
 <!-- Script de Búsqueda y Filtro Dinámico -->
